@@ -22,6 +22,14 @@ A list with subscriptions cannot be deleted.
 When `j87nl/laravel-cms` is installed, the CMS `FlushPageCache` observer watches `MailingList`, so
 list changes flush the CMS page cache and pages with a sign-up block show them.
 
+## The list table
+
+The table shows each list with its subscribed and pending counts. "Edit" is the first row action and
+opens the list form; clicking a row does nothing. For a user with `mailing.subscribers`, the
+subscribed count links to the subscribers index filtered on that list and status `subscribed`
+(`subscriber_filter[list]` and `subscriber_filter[status]`), and the pending count to the same index
+filtered on status `pending`. Without that permission the counts are plain numbers.
+
 ## Transport
 
 The transport of a list has its own form ("Sending" in the list table) and needs the

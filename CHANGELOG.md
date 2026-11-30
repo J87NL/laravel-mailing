@@ -2,6 +2,14 @@
 
 All notable changes to this package are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] - 2026-11-30
+
+### Changed
+
+- The subscribed and pending counts in the list table link to the subscribers index, filtered on that list and on status `subscribed` or `pending`. They only link for a user with `mailing.subscribers`.
+- Clicking a row in the list table no longer opens the list form. An "Edit" row action does, as the first action before "Sending".
+- Requires `tranquil-tools/laravel-vue-table-builder` 1.23, which brings `tranquil-tools/laravel-table-builder` 1.10 with column links.
+
 ## [0.4.1] - 2026-11-25
 
 ### Fixed
@@ -135,6 +143,7 @@ All notable changes to this package are documented here. The format follows [Kee
 - Drivers for Postfix (VERP bounces, DSN parsing) and Lettermint (signed webhooks).
 - A sign-up block for `j87nl/laravel-cms`.
 
+[0.5.0]: https://github.com/J87NL/laravel-mailing/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/J87NL/laravel-mailing/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/J87NL/laravel-mailing/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/J87NL/laravel-mailing/compare/v0.3.0...v0.3.1

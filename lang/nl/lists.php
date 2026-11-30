@@ -53,6 +53,7 @@ return [
         'resend' => 'Resend',
     ],
     'actions' => [
+        'edit' => 'Bewerken',
         'transport' => 'Verzending',
         'signup_page' => 'Aanmeldpagina',
         'delete_confirm' => 'Weet je zeker dat je deze lijst wilt verwijderen?',

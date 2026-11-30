@@ -36,18 +36,31 @@ final class ListTable extends AbstractTable
     public function configure(TableBuilder $table): void
     {
         $canSettings = (bool) request()->user()?->can(MailingPermission::Settings->value);
+        $canSubscribers = (bool) request()->user()?->can(MailingPermission::Subscribers->value);
 
         $table
             ->column('name', __('mailing::lists.fields.name'))
             ->column('key', __('mailing::lists.fields.key'))
             ->column('is_public', __('mailing::lists.fields.is_public'), boolean: true)
-            ->column('subscribed_count', __('mailing::lists.fields.subscribed'))
-            ->column('pending_count', __('mailing::lists.fields.pending'))
+            ->column(
+                'subscribed_count',
+                __('mailing::lists.fields.subscribed'),
+                url: fn (MailingList $list): ?string => $canSubscribers ? $this->subscribersUrl($list, SubscriptionStatus::Subscribed) : null,
+            )
+            ->column(
+                'pending_count',
+                __('mailing::lists.fields.pending'),
+                url: fn (MailingList $list): ?string => $canSubscribers ? $this->subscribersUrl($list, SubscriptionStatus::Pending) : null,
+            )
             ->column('mailer', __('mailing::lists.fields.mailer'))
-            ->rowLink(fn (MailingList $list): string => route('mailing.lists.edit', $list))
             ->paginate(50);
 
         $table
+            ->rowAction(
+                __('mailing::lists.actions.edit'),
+                url: fn (MailingList $list): string => route('mailing.lists.edit', $list),
+                key: 'edit',
+            )
             ->rowAction(
                 __('mailing::lists.actions.transport'),
                 url: fn (MailingList $list): string => route('mailing.lists.transport.edit', $list),
@@ -69,5 +82,15 @@ final class ListTable extends AbstractTable
                 disabled: fn (MailingList $list): string|false => (int) $list->getAttribute('subscriptions_count') > 0 ? (string) __('mailing::lists.errors.has_subscriptions') : false,
                 key: 'delete',
             );
+    }
+
+    private function subscribersUrl(MailingList $list, SubscriptionStatus $status): string
+    {
+        return route('mailing.subscribers.index', [
+            'subscriber_filter' => [
+                'list' => $list->id,
+                'status' => $status->value,
+            ],
+        ]);
     }
 }

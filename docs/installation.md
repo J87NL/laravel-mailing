@@ -7,7 +7,7 @@
 - Inertia 2 or 3 (`inertiajs/inertia-laravel` 2.0.16+ or 3, and `@inertiajs/vue3` 2 or 3). With
   Inertia 2 the layout reads the breadcrumbs from the page props, see
   [Breadcrumbs in the layout](admin-frontend.md#breadcrumbs-in-the-layout).
-- `tranquil-tools/laravel-vue-form-builder` 1.10+ and `tranquil-tools/laravel-vue-table-builder` 1.9+
+- `tranquil-tools/laravel-vue-form-builder` 1.10+ and `tranquil-tools/laravel-vue-table-builder` 1.23+
   for the admin. Composer installs them as dependencies; their front-end setup is described in their
   own documentation.
 - Optional: [`j87nl/laravel-cms`](https://github.com/J87NL/laravel-cms), which gets a [sign-up block](public/cms-block.md).

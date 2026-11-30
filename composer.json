@@ -30,7 +30,7 @@
         "inertiajs/inertia-laravel": "^2.0.16|^3.0",
         "symfony/html-sanitizer": "^7.4.13|^8.0.13",
         "tranquil-tools/laravel-vue-form-builder": "^1.10",
-        "tranquil-tools/laravel-vue-table-builder": "^1.9"
+        "tranquil-tools/laravel-vue-table-builder": "^1.23"
     },
     "require-dev": {
         "j87nl/laravel-cms": "^0.1 || ^0.2",

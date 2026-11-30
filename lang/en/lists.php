@@ -53,6 +53,7 @@ return [
         'resend' => 'Resend',
     ],
     'actions' => [
+        'edit' => 'Edit',
         'transport' => 'Sending',
         'signup_page' => 'Sign-up page',
         'delete_confirm' => 'Are you sure you want to delete this list?',
