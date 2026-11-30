@@ -25,10 +25,11 @@ list changes flush the CMS page cache and pages with a sign-up block show them.
 ## The list table
 
 The table shows each list with its subscribed and pending counts. "Edit" is the first row action and
-opens the list form; clicking a row does nothing. For a user with `mailing.subscribers`, the
-subscribed count links to the subscribers index filtered on that list and status `subscribed`
-(`subscriber_filter[list]` and `subscriber_filter[status]`), and the pending count to the same index
-filtered on status `pending`. Without that permission the counts are plain numbers.
+opens the list form. For a user with `mailing.subscribers`, clicking a row and the subscribed count
+both open the subscribers index filtered on that list and status `subscribed`
+(`subscriber_filter[list]` and `subscriber_filter[status]`), and the pending count opens the same
+index filtered on status `pending`. Without that permission the row does nothing and the counts are
+plain numbers.
 
 ## Transport
 

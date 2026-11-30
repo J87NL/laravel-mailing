@@ -58,8 +58,9 @@ The admin pages show buttons the user cannot use as disabled, with the reason:
 - The delete action of a suppression without `mailing.settings`.
 - Campaign actions without `mailing.campaigns.send`. The schedule and test forms are not rendered.
 
-The subscribed and pending counts in the list table only link to the subscribers index for a user
-with `mailing.subscribers`. Without it they are plain numbers, not disabled links.
+The row and the subscribed and pending counts in the list table only link to the subscribers index
+for a user with `mailing.subscribers`. Without it the row does nothing and the counts are plain
+numbers, not disabled links.
 
 The menu item only shows when the user may open a section, and the submenu only shows those
 sections.

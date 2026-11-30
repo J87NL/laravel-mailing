@@ -121,7 +121,7 @@ test('the list counts link to the subscribers filtered on that list and status',
     $row = collect($payload['data'])->search(fn (array $row): bool => $row['id'] === $list->id);
     $links = $payload['columnLinks'][$row];
 
-    expect($payload['rowLinks'])->toBe([])
+    expect($payload['rowLinks'][$row])->toBe($links['subscribed_count'])
         ->and($links['subscribed_count'])->toBe(route('mailing.subscribers.index', [
             'subscriber_filter' => [
                 'list' => $list->id,
@@ -160,7 +160,8 @@ test('the list counts do not link without the subscribers permission', function 
         ->assertOk()
         ->json('props.lists');
 
-    expect($payload['columnLinks'])->toBe([[]]);
+    expect($payload['columnLinks'])->toBe([[]])
+        ->and($payload['rowLinks'])->toBe([]);
 });
 
 test('the transport settings need the settings permission and the control says so', function (): void {
@@ -464,7 +465,7 @@ test('lifting a suppression without a subscriber and erasing without a suppressi
         ->once();
 });
 
-test('subscribers open their detail page from the row and lists from their first action', function (): void {
+test('subscribers open their detail page from the row and lists open their form from their first action', function (): void {
     $list = makeList();
     $subscription = makeSubscription($list);
 
@@ -481,8 +482,7 @@ test('subscribers open their detail page from the row and lists from their first
         'X-Inertia' => 'true',
     ])->json('props.subscribers');
 
-    expect($listRow['rowLinks'])->toBe([])
-        ->and($listRow['rowActions'][0][0]['key'] ?? null)->toBe('edit')
+    expect($listRow['rowActions'][0][0]['key'] ?? null)->toBe('edit')
         ->and($listRow['rowActions'][0][0]['url'] ?? null)->toBe(route('mailing.lists.edit', $list))
         ->and($subscriberRow['rowLinks'][0] ?? null)->toBe(route('mailing.subscribers.show', $subscription->subscriber_id))
         ->and($subscriberRow['rowActions'][0] ?? [])->toBe([]);

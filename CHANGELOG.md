@@ -2,6 +2,12 @@
 
 All notable changes to this package are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.5.1] - 2026-11-30
+
+### Changed
+
+- Clicking a row in the list table opens the subscribers index filtered on that list and status `subscribed`, the same as the subscribed count. Only for a user with `mailing.subscribers`; without it the row does nothing.
+
 ## [0.5.0] - 2026-11-30
 
 ### Changed
