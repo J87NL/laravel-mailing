@@ -55,6 +55,10 @@ final class ListTable extends AbstractTable
             ->column('mailer', __('mailing::lists.fields.mailer'))
             ->paginate(50);
 
+        if ($canSubscribers) {
+            $table->rowLink(fn (MailingList $list): string => $this->subscribersUrl($list, SubscriptionStatus::Subscribed));
+        }
+
         $table
             ->rowAction(
                 __('mailing::lists.actions.edit'),
