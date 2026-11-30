@@ -101,6 +101,68 @@ test('a list with subscribers cannot be deleted and its delete action says why',
     $this->assertDatabaseCount('mailing_lists', 1);
 });
 
+test('the list counts link to the subscribers filtered on that list and status', function (): void {
+    $list = makeList();
+    makeSubscription($list, 'lid@example.org');
+    makeSubscription($list, 'wacht@example.org', SubscriptionStatus::Pending);
+    makeSubscription(makeList(['key' => 'ander', 'name' => 'Ander']), 'ander@example.org', SubscriptionStatus::Pending);
+
+    $this->actingWithPermissions([
+        MailingPermission::Lists->value,
+        MailingPermission::Subscribers->value,
+    ]);
+
+    $payload = $this->get(route('mailing.lists.index'), [
+        'X-Inertia' => 'true',
+    ])
+        ->assertOk()
+        ->json('props.lists');
+
+    $row = collect($payload['data'])->search(fn (array $row): bool => $row['id'] === $list->id);
+    $links = $payload['columnLinks'][$row];
+
+    expect($payload['rowLinks'])->toBe([])
+        ->and($links['subscribed_count'])->toBe(route('mailing.subscribers.index', [
+            'subscriber_filter' => [
+                'list' => $list->id,
+                'status' => SubscriptionStatus::Subscribed->value,
+            ],
+        ]))
+        ->and($links['pending_count'])->toBe(route('mailing.subscribers.index', [
+            'subscriber_filter' => [
+                'list' => $list->id,
+                'status' => SubscriptionStatus::Pending->value,
+            ],
+        ]))
+        ->and(collect($payload['rowActions'][$row])->pluck('key')->first())->toBe('edit')
+        ->and(collect($payload['rowActions'][$row])->firstWhere('key', 'edit')['url'])->toBe(route('mailing.lists.edit', $list));
+
+    $subscribed = $this->get($links['subscribed_count'], [
+        'X-Inertia' => 'true',
+    ])->json('props.subscribers.data');
+
+    $pending = $this->get($links['pending_count'], [
+        'X-Inertia' => 'true',
+    ])->json('props.subscribers.data');
+
+    expect(collect($subscribed)->pluck('email')->all())->toBe(['lid@example.org'])
+        ->and(collect($pending)->pluck('email')->all())->toBe(['wacht@example.org']);
+});
+
+test('the list counts do not link without the subscribers permission', function (): void {
+    makeSubscription(makeList());
+
+    $this->actingWithPermissions([MailingPermission::Lists->value]);
+
+    $payload = $this->get(route('mailing.lists.index'), [
+        'X-Inertia' => 'true',
+    ])
+        ->assertOk()
+        ->json('props.lists');
+
+    expect($payload['columnLinks'])->toBe([[]]);
+});
+
 test('the transport settings need the settings permission and the control says so', function (): void {
     $list = makeList();
 
@@ -402,7 +464,7 @@ test('lifting a suppression without a subscriber and erasing without a suppressi
         ->once();
 });
 
-test('campaigns, lists and subscribers open their detail page from the row', function (): void {
+test('subscribers open their detail page from the row and lists from their first action', function (): void {
     $list = makeList();
     $subscription = makeSubscription($list);
 
@@ -419,8 +481,9 @@ test('campaigns, lists and subscribers open their detail page from the row', fun
         'X-Inertia' => 'true',
     ])->json('props.subscribers');
 
-    expect($listRow['rowLinks'][0] ?? null)->toBe(route('mailing.lists.edit', $list))
-        ->and(collect($listRow['rowActions'][0])->pluck('key')->all())->not->toContain('edit')
+    expect($listRow['rowLinks'])->toBe([])
+        ->and($listRow['rowActions'][0][0]['key'] ?? null)->toBe('edit')
+        ->and($listRow['rowActions'][0][0]['url'] ?? null)->toBe(route('mailing.lists.edit', $list))
         ->and($subscriberRow['rowLinks'][0] ?? null)->toBe(route('mailing.subscribers.show', $subscription->subscriber_id))
         ->and($subscriberRow['rowActions'][0] ?? [])->toBe([]);
 });
