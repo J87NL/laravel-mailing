@@ -13,6 +13,7 @@ use Illuminate\Mail\Mailables\Headers;
 use Illuminate\Support\Str;
 use J87NL\Mailing\Attachments\CampaignAttachments;
 use J87NL\Mailing\Attachments\MissingAttachmentFile;
+use J87NL\Mailing\Attachments\RecipientAttachments;
 use J87NL\Mailing\Contracts\HtmlSanitizer;
 use J87NL\Mailing\Html\EmailStyler;
 use J87NL\Mailing\Models\Campaign;
@@ -27,6 +28,7 @@ class CampaignMail extends Mailable
         public readonly Campaign $campaign,
         public readonly ?Subscription $subscription = null,
         public readonly ?string $messageId = null,
+        public readonly ?string $recipient = null,
     ) {}
 
     public function envelope(): Envelope
@@ -93,7 +95,7 @@ class CampaignMail extends Mailable
     {
         $attachments = app(CampaignAttachments::class);
 
-        return $this->campaign->attachments
+        $stored = $this->campaign->attachments
             ->reject(fn (CampaignAttachment $attachment): bool => $attachment->as_link)
             ->map(function (CampaignAttachment $attachment) use ($attachments): Attachment {
                 if (! $attachments->exists($attachment)) {
@@ -106,5 +108,10 @@ class CampaignMail extends Mailable
             })
             ->values()
             ->all();
+
+        return [
+            ...$stored,
+            ...app(RecipientAttachments::class)->for($this->campaign, $this->recipient ?? $this->subscription?->subscriber->email),
+        ];
     }
 }

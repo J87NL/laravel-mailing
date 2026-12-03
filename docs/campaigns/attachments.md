@@ -129,6 +129,45 @@ sent to rspamd. With 7 MB of attachments that is a 7 MB request each time the pr
 (at most once per 10 minutes per campaign version, and when scheduling). That is on purpose: the
 attachments are part of what spam filters judge.
 
+## Attachments per recipient
+
+Host code can give every recipient an attachment of their own, for example a PDF that only shows a
+member's own data. The admin composer has no field for it; the host sets it on a campaign it made
+itself, usually right after `SaveCampaign`.
+
+Write a class that implements `J87NL\Mailing\Contracts\RecipientAttachmentResolver`:
+
+```php
+interface RecipientAttachmentResolver
+{
+    /**
+     * @return list<Attachment>
+     */
+    public function attachments(Campaign $campaign, ?string $email): array;
+}
+```
+
+and point the campaign at it:
+
+```php
+app(RecipientAttachments::class)->use($campaign, MonthlyListAttachments::class, [
+    'month' => '2026-12',
+]);
+```
+
+- Only the class name and the context are stored, in `attachment_resolver` and
+  `attachment_resolver_context` on `mailing_campaigns`. The resolver builds the files when a mail is
+  sent, so nothing large is stored per recipient and a file always shows the data of that moment.
+- `use()` throws an `InvalidArgumentException` for a class that does not implement the contract.
+- `$email` is the address of the send, the test address for a
+  [test mail](composing.md), and `null` for the spam score of the [pre-flight check](preflight.md).
+  The address is trimmed and lowercased. Return the version that is safe for anyone for `null`.
+- The resolved attachments come after the stored ones and are always real attachments, never
+  download links. They do not count towards `max_total_kilobytes` or the size warning.
+- The class is resolved from the container on every mail, so it can have constructor dependencies.
+  An exception in the resolver fails that one send with its message, without a retry. In the
+  pre-flight check it is reported and the spam score becomes a warning that it was not measured.
+
 ## Not over MCP
 
 There is no MCP tool to upload attachments.

@@ -13,6 +13,7 @@ return [
         'links' => 'Links',
         'text' => 'Text',
         'attachments' => 'Attachments',
+        'recipient_attachments' => 'Attachments per recipient',
     ],
     'messages' => [
         'spf' => [
@@ -44,6 +45,7 @@ return [
         'spam_score' => [
             'unavailable' => 'No spam filter available; the spam score was not checked.',
             'skipped' => 'Not checked: an attachment is missing.',
+            'skipped_recipient_attachments' => 'Not checked: the attachments per recipient cannot be made.',
             'high' => 'Spam score :score is too high.',
             'ok' => 'Spam score :score.',
         ],
@@ -61,6 +63,10 @@ return [
             'large' => 'The attachments add up to :size; above :max they hurt delivery. Send large files as a download link instead.',
             'mostly_attachment' => 'The mail is mostly an attachment: the text is shorter than :min characters. Spam filters distrust that; put the content in the mail itself as well.',
             'ok' => 'Attachments add up to :size.',
+        ],
+        'recipient_attachments' => [
+            'unresolvable' => 'The attachments per recipient cannot be made: the class that makes them no longer exists. Create the campaign again.',
+            'ok' => 'Every recipient gets an attachment of their own, made at the moment of sending.',
         ],
     ],
 ];

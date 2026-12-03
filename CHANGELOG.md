@@ -2,6 +2,14 @@
 
 All notable changes to this package are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.6.0] - 2026-12-03
+
+### Added
+
+- Attachments per recipient, opt-in for host code. A class that implements `J87NL\Mailing\Contracts\RecipientAttachmentResolver` returns the attachments of one mail for one address. `RecipientAttachments::use($campaign, ResolverClass::class, $context)` stores only that class name and a small JSON context on the campaign (`attachment_resolver`, `attachment_resolver_context`), so nothing large is stored per recipient. At send time every campaign mail gets the resolved attachments on top of the stored ones, made for the address of the send. A test mail gets them for the test address, and the pre-flight spam score uses the version for no address (`null`); a resolver that fails there makes the spam score a warning. Addresses reach the resolver trimmed and lowercased. A class that does not implement the contract is refused.
+- Pre-flight item `recipient_attachments` on campaigns that use a resolver: green when it can be resolved, red when the class no longer exists or no longer implements the contract. The spam score is then a warning that it was not measured.
+- Migration that adds the nullable columns `attachment_resolver` and `attachment_resolver_context` to `mailing_campaigns`. Campaigns without a resolver send exactly as before.
+
 ## [0.5.1] - 2026-11-30
 
 ### Changed

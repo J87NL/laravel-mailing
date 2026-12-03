@@ -102,7 +102,7 @@ class SendCampaignMessage implements ShouldQueue
 
         $list = $send->campaign->mailingList;
         $driver = $drivers->for($list);
-        $mail = (new CampaignMail($send->campaign, $subscription, $messageId))
+        $mail = (new CampaignMail($send->campaign, $subscription, $messageId, $send->email))
             ->withSymfonyMessage(fn (Email $message) => $driver->prepare($message, $send));
 
         try {

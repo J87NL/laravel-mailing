@@ -13,6 +13,7 @@ return [
         'links' => 'Links',
         'text' => 'Tekst',
         'attachments' => 'Bijlagen',
+        'recipient_attachments' => 'Bijlagen per ontvanger',
     ],
     'messages' => [
         'spf' => [
@@ -44,6 +45,7 @@ return [
         'spam_score' => [
             'unavailable' => 'Geen spamfilter beschikbaar; de spamscore is niet gecontroleerd.',
             'skipped' => 'Niet gecontroleerd: een bijlage ontbreekt.',
+            'skipped_recipient_attachments' => 'Niet gecontroleerd: de bijlagen per ontvanger kunnen niet worden gemaakt.',
             'high' => 'Spamscore :score is te hoog.',
             'ok' => 'Spamscore :score.',
         ],
@@ -61,6 +63,10 @@ return [
             'large' => 'De bijlagen zijn samen :size; boven :max schaden ze de bezorging. Verstuur grote bestanden liever als downloadlink.',
             'mostly_attachment' => 'De mail bestaat vooral uit een bijlage: de tekst is korter dan :min tekens. Spamfilters wantrouwen dat; zet de inhoud ook in de mail zelf.',
             'ok' => 'Bijlagen samen :size.',
+        ],
+        'recipient_attachments' => [
+            'unresolvable' => 'De bijlagen per ontvanger kunnen niet worden gemaakt: de klasse die ze maakt bestaat niet meer. Maak de mailing opnieuw aan.',
+            'ok' => 'Elke ontvanger krijgt een eigen bijlage, gemaakt op het moment van versturen.',
         ],
     ],
 ];

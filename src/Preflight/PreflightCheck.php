@@ -9,6 +9,7 @@ use Illuminate\Http\Client\Response as ClientResponse;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use J87NL\Mailing\Attachments\CampaignAttachments;
+use J87NL\Mailing\Attachments\RecipientAttachments;
 use J87NL\Mailing\Contracts\DnsResolver;
 use J87NL\Mailing\Contracts\HtmlSanitizer;
 use J87NL\Mailing\Contracts\SpamScorer;
@@ -19,6 +20,7 @@ use J87NL\Mailing\Models\CampaignAttachment;
 use J87NL\Mailing\Senders\ListSender;
 use J87NL\Mailing\Support\EmailAddress;
 use Symfony\Component\Mime\Email;
+use Throwable;
 
 class PreflightCheck
 {
@@ -44,6 +46,7 @@ class PreflightCheck
         private readonly RawMessageRenderer $renderer,
         private readonly HtmlSanitizer $sanitizer,
         private readonly CampaignAttachments $attachmentRules,
+        private readonly RecipientAttachments $recipientAttachments,
     ) {}
 
     /**
@@ -55,6 +58,7 @@ class PreflightCheck
         $driver = $this->drivers->for($list)->key();
         $domain = EmailAddress::domain($this->sender->for($list)->email);
         $missing = $this->attachmentRules->missing($campaign);
+        $unresolvable = $campaign->usesRecipientAttachments() && ! $this->recipientAttachments->resolvable($campaign);
 
         return [
             $this->spf($this->envelopeDomain($domain, $driver), $driver),
@@ -62,10 +66,11 @@ class PreflightCheck
             $this->dmarc($domain),
             $this->alignment($domain, $driver),
             ...($driver === 'postfix' ? [$this->blocklists()] : []),
-            $this->spamScore($campaign, $missing),
+            $this->spamScore($campaign, $missing, $unresolvable),
             $this->links($campaign),
             $this->text($campaign),
             ...($campaign->attachments()->exists() ? [$this->attachments($campaign, $missing)] : []),
+            ...($campaign->usesRecipientAttachments() ? [$this->perRecipient($unresolvable)] : []),
         ];
     }
 
@@ -259,15 +264,31 @@ class PreflightCheck
     /**
      * @param  list<CampaignAttachment>  $missing
      */
-    private function spamScore(Campaign $campaign, array $missing): PreflightItem
+    private function spamScore(Campaign $campaign, array $missing, bool $unresolvable): PreflightItem
     {
         if ($missing !== []) {
             return $this->item('spam_score', PreflightItem::WARNING, 'spam_score.skipped');
         }
 
+        if ($unresolvable) {
+            return $this->item('spam_score', PreflightItem::WARNING, 'spam_score.skipped_recipient_attachments');
+        }
+
         $driver = $this->drivers->for($campaign->mailingList);
         $mail = (new CampaignMail($campaign))->withSymfonyMessage(fn (Email $message) => $driver->prepareTest($message, $campaign));
-        $raw = $this->renderer->render($mail, 'preflight@example.org');
+
+        try {
+            $raw = $this->renderer->render($mail, 'preflight@example.org');
+        } catch (Throwable $exception) {
+            if (! $campaign->usesRecipientAttachments()) {
+                throw $exception;
+            }
+
+            report($exception);
+
+            return $this->item('spam_score', PreflightItem::WARNING, 'spam_score.skipped_recipient_attachments');
+        }
+
         $score = $this->spamScorer->score($raw);
 
         if (is_null($score)) {
@@ -523,6 +544,15 @@ class PreflightCheck
         }
 
         return null;
+    }
+
+    private function perRecipient(bool $unresolvable): PreflightItem
+    {
+        if ($unresolvable) {
+            return $this->item('recipient_attachments', PreflightItem::ERROR, 'recipient_attachments.unresolvable');
+        }
+
+        return $this->item('recipient_attachments', PreflightItem::OK, 'recipient_attachments.ok');
     }
 
     /**

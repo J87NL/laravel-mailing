@@ -183,6 +183,22 @@ interface PostfixLogReader
 The default, `J87NL\Mailing\Postfix\FilePostfixLogReader`, reads `mailing.postfix_log.path` from
 the stored position on and follows log rotation. See [Postfix delivery log](delivery/postfix.md).
 
+## RecipientAttachmentResolver
+
+Not bound in the config: a campaign names its own resolver class. It makes the attachments of one
+campaign mail for one address at send time. See
+[Attachments per recipient](campaigns/attachments.md#attachments-per-recipient).
+
+```php
+interface RecipientAttachmentResolver
+{
+    /**
+     * @return list<Attachment>
+     */
+    public function attachments(Campaign $campaign, ?string $email): array;
+}
+```
+
 ## MailingDriver
 
 Transport-specific marking and webhooks. See [Drivers](delivery/drivers.md#writing-your-own-driver).

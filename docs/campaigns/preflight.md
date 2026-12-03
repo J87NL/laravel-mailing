@@ -102,6 +102,16 @@ Only shown when the campaign has [attachments](attachments.md).
 Adding, removing or switching an attachment touches the campaign, so the cached result is
 refreshed.
 
+### Attachments per recipient
+
+Only shown when the campaign uses [attachments per recipient](attachments.md#attachments-per-recipient).
+
+- **Red** when the resolver class no longer exists or no longer implements
+  `RecipientAttachmentResolver`. This blocks scheduling, and the spam score is then a warning that it
+  was not measured.
+- **Green** otherwise. The spam score is measured on the mail with the attachments made for no
+  address (`null`).
+
 ## Results
 
 `run(Campaign $campaign): array` and `cached(Campaign $campaign): array` return a list of
@@ -123,7 +133,8 @@ final readonly class PreflightItem
 ```
 
 The keys are `spf`, `dkim`, `dmarc`, `alignment`, `blocklists`, `spam_score`, `links`, `text` and,
-when the campaign has attachments, `attachments`.
+when the campaign has attachments, `attachments`, and when it uses attachments per recipient,
+`recipient_attachments`.
 `PreflightCheck::blocks($items)` returns `true` when any item is red. The labels and messages come
 from `mailing::preflight`.
 

@@ -338,7 +338,7 @@ class CampaignController extends Controller
             try {
                 Mail::mailer($campaign->mailingList->mailer)
                     ->to($recipient)
-                    ->send((new CampaignMail($campaign))->withSymfonyMessage(fn (Email $message) => $driver->prepareTest($message, $campaign)));
+                    ->send((new CampaignMail($campaign, recipient: $recipient))->withSymfonyMessage(fn (Email $message) => $driver->prepareTest($message, $campaign)));
             } catch (Throwable $exception) {
                 report($exception);
 

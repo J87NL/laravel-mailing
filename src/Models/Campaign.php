@@ -23,6 +23,8 @@ use J87NL\Mailing\Enums\CampaignStatus;
  * @property Carbon|null $started_at
  * @property Carbon|null $finished_at
  * @property Carbon|null $attachments_pruned_at
+ * @property class-string|null $attachment_resolver
+ * @property array<string, mixed>|null $attachment_resolver_context
  * @property int|null $created_by
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -90,6 +92,11 @@ class Campaign extends Model
         return $this->status->allowsRetry() && is_null($this->attachments_pruned_at);
     }
 
+    public function usesRecipientAttachments(): bool
+    {
+        return ! is_null($this->attachment_resolver) && $this->attachment_resolver !== '';
+    }
+
     public function isEditable(): bool
     {
         return $this->status === CampaignStatus::Draft;
@@ -106,6 +113,7 @@ class Campaign extends Model
             'started_at' => 'datetime',
             'finished_at' => 'datetime',
             'attachments_pruned_at' => 'datetime',
+            'attachment_resolver_context' => 'array',
             'created_by' => 'integer',
         ];
     }
